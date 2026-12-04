@@ -36,6 +36,7 @@ const Home = () => {
 
   return (
     <div>
+      <h1 className="page-title">🍚 오늘의 식사 기록</h1>
       <Header
         leftChild={<Button text="<" onClick={onDecreamentMonth}/>}
         title={`${pivotDate.getFullYear()}년 ${pivotDate.getMonth()+1}월`}

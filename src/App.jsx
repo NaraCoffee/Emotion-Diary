@@ -1,4 +1,3 @@
-
 import './App.css'
 import { Routes, Route } from 'react-router-dom'
 import Diary from './pages/Diary'
@@ -17,20 +16,20 @@ const mockData = [
   {
     id: 1,
     createdDate: new Date("2026-12-03").getTime(),
-    emotionId: 1,
-    content: '1번 일기 내용'
+    emotionId: 3,
+    content: '김치찌개와 따뜻한 밥을 먹었다.'
   },
   {
     id: 2,
     createdDate: new Date("2026-12-01").getTime(),
-    emotionId: 2,
-    content: '2번 일기 내용'
+    emotionId: 1,
+    content: '점심으로 비빔밥을 먹었다.'
   },
   {
     id: 3,
     createdDate: new Date("2026-11-07").getTime(),
-    emotionId: 3,
-    content: '3번 일기 내용'
+    emotionId: 2,
+    content: '저녁으로 맛있는 국수를 먹었다.'
   },
 ]
 const reducer = (state, action) => {
@@ -54,7 +53,7 @@ const reducer = (state, action) => {
 
 function App() {
   const [data, dispatch] = useReducer(reducer, mockData)
-  const idRef = useRef(3)
+  const idRef = useRef(4)
   const [isDataLoaded, setIsDataLoaded] = useState(false)
   useEffect(() => {
     dispatch({
@@ -65,23 +64,23 @@ function App() {
   }, [])
 
 
-  const onCreate = (createDate, emotionId, content) => {
+  const onCreate = (createdDate, emotionId, content) => {
     dispatch({
       type: 'CREATE',
       data: {
         id: idRef.current++,
-        createDate,
+        createdDate,
         emotionId,
         content
       }
     })
   }
-  const onUpdate = (id, createDate, emotionId, content) => {
+  const onUpdate = (id, createdDate, emotionId, content) => {
     dispatch({
       type: "UPDATE",
       data: {
         id,
-        createDate,
+        createdDate,
         emotionId,
         content
       }

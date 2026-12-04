@@ -16,8 +16,8 @@
     cursor: pointer;
 }
 
-.img-section img {
-    width: 50%;
+.img-section .meal-icon {
+    font-size: 40px;
 }
 
 .img-section.bg-1 {

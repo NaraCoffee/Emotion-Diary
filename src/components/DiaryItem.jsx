@@ -12,7 +12,7 @@ const DiaryItem = ({ id, emotionId, createdDate, content }) => {
             <div className={`img-section bg-${emotionId}`}
                 onClick={() => nav(`/diary/${id}`)}
             >
-                <img src={getEmotionImage(emotionId)} alt="emotion icon" />
+                <span className="meal-icon" role="img" aria-label="식사 아이콘">{getEmotionImage(emotionId)}</span>
             </div>
             <div className="info-section"
                 onClick={() => nav(`/diary/${id}`)}
