@@ -5,12 +5,14 @@ import Button from '../components/Button'
 import Editor from '../components/Editor'
 import {  DiaryDispatchContext } from '../App'
 import useDiary from '../hooks/useDiary'
+import useTitle from '../hooks/useTitle'
 const Edit = () => {
   const { onDelete, onUpdate } = useContext(DiaryDispatchContext)
   const { id } = useParams()
   const nav = useNavigate()
 
   const curDiaryItem=useDiary(id)
+  useTitle(`${id}번 식사 기록 수정`)
 
   const onClickDelete=()=>{
     if(window.confirm('식사 기록을 정말 삭제할까요? ')){

@@ -7,58 +7,76 @@ import New from './pages/New'
 import NotFound from './pages/NotFound'
 import Header from './components/Header'
 import Button from './components/Button'
+import ThemeToggle from './components/ThemeToggle'
 import { createContext, useEffect, useReducer, useRef, useState } from 'react'
 
 export const DiaryStateContext = createContext()
 export const DiaryDispatchContext = createContext()
+export const ThemeContext = createContext()
 
-const mockData = [
-  {
-    id: 1,
-    createdDate: new Date("2026-12-03").getTime(),
-    emotionId: 3,
-    content: '김치찌개와 따뜻한 밥을 먹었다.'
-  },
-  {
-    id: 2,
-    createdDate: new Date("2026-12-01").getTime(),
-    emotionId: 1,
-    content: '점심으로 비빔밥을 먹었다.'
-  },
-  {
-    id: 3,
-    createdDate: new Date("2026-11-07").getTime(),
-    emotionId: 2,
-    content: '저녁으로 맛있는 국수를 먹었다.'
-  },
-]
 const reducer = (state, action) => {
+  let nextState;
   switch (action.type) {
     case "INIT":
       return action.data
     case "CREATE":
-      return [action.data, ...state]
+      nextState = [action.data, ...state]
+      break;
     case "UPDATE":
-      return state.map((item) =>
+      nextState = state.map((item) =>
         String(item.id) == String(action.data.id) ?
           action.data : item
       )
+      break;
     case "DELETE":
-      return state.filter(
+      nextState = state.filter(
         (item) => String(item.id) !== String(action.id)
       )
+      break;
     default: return state
   }
+  localStorage.setItem("diary", JSON.stringify(nextState))
+  return nextState
 }
 
 function App() {
-  const [data, dispatch] = useReducer(reducer, mockData)
-  const idRef = useRef(4)
+  const [theme, setTheme] = useState(() => {
+    return localStorage.getItem('theme') || 'light'
+  })
+  const [data, dispatch] = useReducer(reducer, [])
+  const idRef = useRef(0)
   const [isDataLoaded, setIsDataLoaded] = useState(false)
   useEffect(() => {
+    document.documentElement.classList.toggle('dark', theme === 'dark')
+    localStorage.setItem('theme', theme)
+  }, [theme])
+
+  const toggleTheme = () => {
+    setTheme(theme == 'dark' ? 'light' : 'dark')
+  }
+  useEffect(() => {
+    const storedData = localStorage.getItem('diary')
+
+    if (!storedData) {
+      localStorage.setItem('diary', JSON.stringify([]))
+      setIsDataLoaded(true)
+      return
+    }
+    const parsedData = JSON.parse(storedData)
+    if (!Array.isArray(parsedData)) {
+      setIsDataLoaded(false)
+      return
+    }
+    let maxId = 0
+    parsedData.forEach((item) => {
+      if (Number(item.id) > maxId) {
+        maxId = Number(item.id)
+      }
+    })
+    idRef.current = maxId + 1
     dispatch({
       type: "INIT",
-      data: mockData
+      data: parsedData
     })
     setIsDataLoaded(true)
   }, [])
@@ -98,6 +116,8 @@ function App() {
   }
   return (
 
+    <ThemeContext.Provider value={{ theme, toggleTheme }}>
+    <ThemeToggle />
     <DiaryStateContext.Provider value={data}>
       <DiaryDispatchContext.Provider value={{onCreate,onUpdate,onDelete}}>
 
@@ -110,6 +130,7 @@ function App() {
         </Routes>
       </DiaryDispatchContext.Provider>
     </DiaryStateContext.Provider>
+    </ThemeContext.Provider>
 
   )
 }

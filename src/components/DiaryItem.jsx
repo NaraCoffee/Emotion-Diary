@@ -17,7 +17,7 @@ const DiaryItem = ({ id, emotionId, createdDate, content }) => {
             <div className="info-section"
                 onClick={() => nav(`/diary/${id}`)}
             >
-                <div className="created-date">{new Date(createdDate).toLocaleDateString()}</div>
+                <div className="created-date">{new Date(createdDate).toLocaleDateString('ko-KR')}</div>
                 <div className="content">{content}</div>
             </div>
             <div className="button-section">

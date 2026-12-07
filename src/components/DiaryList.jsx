@@ -3,16 +3,33 @@ import './DiaryList.css'
 import DiaryItem from './DiaryItem'
 import Button from './Button'
 import { useNavigate } from 'react-router-dom'
+import { getStringDate } from '../util/getStringDate'
 const DiaryList = ({ data }) => {
     const nav = useNavigate()
     const [sortType, setSortType] = useState('latest')
+    const [search, setSearch] = useState('')
+
+    const onChangeSearch = (e) => {
+        setSearch(e.target.value)
+    }
+
+    const getSearchedData = () => {
+        if (search.trim() === '') {
+            return data
+        }
+        return data.filter((item) =>
+            item.content.toLowerCase().includes(search.trim().toLowerCase()) ||
+            getStringDate(new Date(item.createdDate)).includes(search.trim()) ||
+            new Date(item.createdDate).toLocaleDateString('ko-KR').includes(search.trim())
+        )
+    }
 
     const onChangeSortType = (e) => {
         setSortType(e.target.value)
     }
 
     const getSortedData = () => {
-        return data.toSorted((a, b) => {
+        return getSearchedData().toSorted((a, b) => {
             if (sortType == 'oldest') {
                 return Number(a.createdDate) - Number(b.createdDate)
             } else {
@@ -32,6 +49,7 @@ const DiaryList = ({ data }) => {
                 </select>
                 <Button text="새 식사 기록" type="POSITIVE" onClick={() => nav('/new')} />
             </div>
+            <input type="text" className='search' placeholder='내용 또는 날짜 검색 (예: 2026. 12. 7.)' value={search} onChange={onChangeSearch} />
             <div className="list-wrapper">
                 {sortData.map((item) => (
 
