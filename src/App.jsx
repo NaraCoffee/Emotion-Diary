@@ -14,6 +14,27 @@ export const DiaryStateContext = createContext()
 export const DiaryDispatchContext = createContext()
 export const ThemeContext = createContext()
 
+const mockData = [
+  {
+    id: 1,
+    createdDate: new Date('2026-12-03').getTime(),
+    emotionId: 3,
+    content: '김치찌개와 따뜻한 밥을 먹었다.'
+  },
+  {
+    id: 2,
+    createdDate: new Date('2026-12-01').getTime(),
+    emotionId: 1,
+    content: '점심으로 비빔밥을 먹었다.'
+  },
+  {
+    id: 3,
+    createdDate: new Date('2026-11-07').getTime(),
+    emotionId: 2,
+    content: '저녁으로 맛있는 국수를 먹었다.'
+  },
+]
+
 const reducer = (state, action) => {
   let nextState;
   switch (action.type) {
@@ -55,12 +76,18 @@ function App() {
     setTheme(theme == 'dark' ? 'light' : 'dark')
   }
   useEffect(() => {
-    const storedData = localStorage.getItem('diary')
+    let storedData = localStorage.getItem('diary')
 
+    if (!localStorage.getItem('diaryInitialized')) {
+      if (!storedData || storedData === '[]') {
+        storedData = JSON.stringify(mockData)
+        localStorage.setItem('diary', storedData)
+      }
+      localStorage.setItem('diaryInitialized', 'true')
+    }
     if (!storedData) {
-      localStorage.setItem('diary', JSON.stringify([]))
-      setIsDataLoaded(true)
-      return
+      storedData = JSON.stringify(mockData)
+      localStorage.setItem('diary', storedData)
     }
     const parsedData = JSON.parse(storedData)
     if (!Array.isArray(parsedData)) {
